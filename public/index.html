@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <!-- interactive-widget=resizes-content: Android Chrome shrinks the page for the keyboard
+       instead of drawing it over bottom sheets (the default hides the field being typed in) -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content" />
+  <meta name="theme-color" content="#0b0f14" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Vital" />
+  <title>Vital · Health Tracker</title>
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="icon" href="/icons/icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/icons/icon.svg" />
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <!-- ambient gradient backdrop -->
+  <div class="aurora" aria-hidden="true">
+    <span class="blob blob-1"></span>
+    <span class="blob blob-2"></span>
+    <span class="blob blob-3"></span>
+  </div>
+
+  <!-- shared SVG gradient defs for rings & charts -->
+  <svg width="0" height="0" class="svg-defs" aria-hidden="true">
+    <defs>
+      <linearGradient id="grad-move" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#34d399" /><stop offset="100%" stop-color="#10b981" />
+      </linearGradient>
+      <linearGradient id="grad-sleep" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#38bdf8" /><stop offset="100%" stop-color="#6366f1" />
+      </linearGradient>
+      <linearGradient id="grad-line" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="rgba(45,212,191,0.45)" /><stop offset="100%" stop-color="rgba(45,212,191,0)" />
+      </linearGradient>
+      <linearGradient id="grad-amber" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#fbbf24" /><stop offset="100%" stop-color="#fb7185" />
+      </linearGradient>
+    </defs>
+  </svg>
+
+  <div id="app" class="app">
+    <!-- web only: one-tap download of the Android app (filled in by app.js when /vital.apk exists) -->
+    <a class="apk-banner" id="apk-banner" href="/vital.apk" download="vital.apk" hidden></a>
+    <header class="topbar" id="topbar"></header>
+    <main class="view" id="view"><!-- rendered by app.js --></main>
+    <nav class="tabbar" id="tabbar"></nav>
+  </div>
+
+  <!-- bottom sheet / modal host -->
+  <div class="sheet-host" id="sheetHost" aria-hidden="true">
+    <div class="sheet-backdrop" data-close></div>
+    <div class="sheet" id="sheet" role="dialog" aria-modal="true"></div>
+  </div>
+
+  <!-- toast host -->
+  <div class="toast-host" id="toastHost" aria-live="polite"></div>
+
+  <!-- hidden camera/photo pickers for AI food analysis (live outside #view so they survive re-renders);
+       the capture variant opens the camera directly in the Android app -->
+  <input type="file" id="food-photo" accept="image/*" hidden />
+  <input type="file" id="food-photo-cap" accept="image/*" capture="environment" hidden />
+
+  <script src="/js/native.js"></script>
+  <script src="/js/nutrition-ai.js"></script>
+  <script src="/js/claude-ai.js"></script>
+  <script src="/js/training.js"></script>
+  <script src="/js/run-core.js"></script>
+  <script src="/js/ride-core.js"></script>
+  <script src="/js/mind-core.js"></script>
+  <script src="/js/rx-core.js"></script>
+  <script src="/js/data.js"></script>
+  <script src="/js/charts.js"></script>
+  <script src="/js/content.js"></script>
+  <script src="/js/app.js"></script>
+  <script src="/js/train-ui.js"></script>
+  <script src="/js/run-ui.js"></script>
+  <script src="/js/ride-ble.js"></script>
+  <script src="/js/ride-ui.js"></script>
+  <script src="/js/mind-ui.js"></script>
+  <script src="/js/rx-ui.js"></script>
+</body>
+</html>

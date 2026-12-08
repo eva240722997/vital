@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android ≤ 11 auto-backup rules. Include-only: the Preferences mirror holds the complete
+     state (data.js writes it on every save), so it is the one file worth backing up; the
+     WebView's own LevelDB and camera temp files stay out (fragile to restore / can exceed
+     the 25 MB quota). Restore only happens on a fresh install signed with the same key. -->
+<full-backup-content>
+    <include domain="sharedpref" path="CapacitorStorage.xml" />
+</full-backup-content>

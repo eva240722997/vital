@@ -1,0 +1,18 @@
+{
+  "appId": "io.github.eva240722997.vital",
+  "appName": "Vital",
+  "webDir": "public",
+  "backgroundColor": "#0a0d12",
+  "server": {
+    "androidScheme": "http"
+  },
+  "android": {
+    "adjustMarginsForEdgeToEdge": "auto"
+  },
+  "plugins": {
+    "StatusBar": {
+      "style": "DARK",
+      "backgroundColor": "#0a0d12"
+    }
+  }
+}

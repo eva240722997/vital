@@ -1,0 +1,36 @@
+{
+  "name": "vital-wellness",
+  "version": "1.0.0",
+  "description": "Vital · personal health tracker — local web app + Android / iOS (Capacitor) wrappers",
+  "private": true,
+  "scripts": {
+    "start": "node server.js",
+    "demo": "node scripts/demo-data.mjs && DATA_DIR=demo-data node server.js",
+    "test": "node --test test/*.test.js",
+    "vendor:anthropic": "esbuild scripts/anthropic-sdk-entry.js --bundle --format=iife --platform=browser --target=es2020 --minify --legal-comments=eof --outfile=public/vendor/anthropic-sdk.js",
+    "vendor:three": "cp node_modules/three/build/three.module.min.js public/vendor/three.module.min.js",
+    "vendor:ble": "esbuild scripts/ble-entry.js --bundle --format=iife --platform=browser --target=es2020 --minify --legal-comments=eof --outfile=public/vendor/ble.js",
+    "sync": "cap sync",
+    "build:android": "cap sync android && cd android && ./gradlew assembleDebug",
+    "ship": "bash scripts/ship.sh",
+    "ios": "bash scripts/ios.sh",
+    "capacitor:copy:after": "sh scripts/prune-native-web.sh"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.129.0",
+    "@capacitor-community/bluetooth-le": "^7.3.2",
+    "@capacitor/android": "^7.0.0",
+    "@capacitor/app": "^7.0.0",
+    "@capacitor/core": "^7.0.0",
+    "@capacitor/ios": "^7.6.8",
+    "@capacitor/keyboard": "^7.0.6",
+    "@capacitor/preferences": "^7.0.0",
+    "@capacitor/status-bar": "^7.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^3.0.5",
+    "@capacitor/cli": "^7.0.0",
+    "esbuild": "^0.28.2",
+    "three": "0.160.0"
+  }
+}

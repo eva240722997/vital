@@ -1,0 +1,110 @@
+apply plugin: 'com.android.application'
+
+// ---- signing: the ONE key the phone has ever accepted ------------------------------
+// Android installs an update only if it is signed by the same certificate as the app
+// already on the phone. A different key ⇒ INSTALL_FAILED_UPDATE_INCOMPATIBLE, and the
+// only way past that is uninstalling — which deletes every log stored on the phone.
+// So every variant (debug AND release) is signed with the project key kept OUTSIDE the
+// repo (a backup of the original ~/.android/debug.keystore), and the build refuses to
+// run rather than let Gradle quietly mint a fresh debug key.
+// Configure in ~/.gradle/gradle.properties (never in the repo) — see README › Android:
+//   VITAL_KEYSTORE=/Users/<you>/.config/vital/vital-signing.keystore
+//   VITAL_KEYSTORE_PASS=…   VITAL_KEY_ALIAS=…   VITAL_KEY_PASS=…
+def vitalProp = { String name ->
+    def v = project.findProperty(name) ?: System.getenv(name)
+    if (!v) throw new GradleException("$name is not set. Add it to ~/.gradle/gradle.properties (README › Android). " +
+        "Never let Gradle create a new debug key for this app: the phone would refuse the update and lose its data.")
+    return v
+}
+def vitalKeystore = file(vitalProp('VITAL_KEYSTORE'))
+if (!vitalKeystore.exists()) {
+    throw new GradleException("Vital signing keystore not found at ${vitalKeystore}. Restore the backup before building — do NOT generate a new key.")
+}
+
+// ---- build identity: every build gets its own versionCode / versionName ------------
+// versionCode = UTC build-hour stamp yyMMddHH (monotonic, fits int32; two builds in the same
+// UTC hour share it, which Android treats as a valid update); a higher code still
+// installs in place, a lower one is refused (adb install -r -d for a deliberate rollback).
+def buildStamp = java.time.ZonedDateTime.now(java.time.ZoneOffset.UTC).format(java.time.format.DateTimeFormatter.ofPattern('yyMMddHH'))
+def gitSha = {
+    try { ('git describe --always --dirty'.execute(null, rootDir).text.trim() ?: 'nogit') } catch (Exception e) { 'nogit' }
+}()
+def pkgVersion = new groovy.json.JsonSlurper().parse(file('../../package.json')).version
+
+android {
+    namespace "io.github.eva240722997.vital"
+    compileSdk rootProject.ext.compileSdkVersion
+    defaultConfig {
+        applicationId "io.github.eva240722997.vital"   // never change once installed: it names the phone's data directory
+        minSdkVersion rootProject.ext.minSdkVersion
+        targetSdkVersion rootProject.ext.targetSdkVersion
+        versionCode((project.findProperty('VITAL_VERSION_CODE') ?: buildStamp).toInteger())
+        versionName "${pkgVersion}+${buildStamp}.${gitSha}"
+        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+        aaptOptions {
+             // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
+             // Default: https://android.googlesource.com/platform/frameworks/base/+/282e181b58cf72b6ca770dc7ca5f91f135444502/tools/aapt/AaptAssets.cpp#61
+            // + keep the hand-copied APK that sits in public/ out of the app
+            ignoreAssetsPattern '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~:!*.apk:!vital-apk.json'
+        }
+    }
+    signingConfigs {
+        vital {
+            storeFile vitalKeystore
+            storePassword vitalProp('VITAL_KEYSTORE_PASS')
+            keyAlias vitalProp('VITAL_KEY_ALIAS')
+            keyPassword vitalProp('VITAL_KEY_PASS')
+        }
+    }
+    buildTypes {
+        debug {
+            signingConfig signingConfigs.vital   // the shipped variant (debuggable: run-as snapshots, chrome://inspect)
+        }
+        release {
+            signingConfig signingConfigs.vital
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+        }
+    }
+}
+
+// ---- guards on the knobs that key the phone's data ---------------------------------
+// applicationId names /data/data/<id>; androidScheme + hostname form the WebView origin
+// (http://localhost) that keys localStorage. Changing either strands the existing data.
+afterEvaluate {
+    if (android.defaultConfig.applicationId != 'io.github.eva240722997.vital') {
+        throw new GradleException("applicationId must stay io.github.eva240722997.vital — changing it installs a second, empty app")
+    }
+    def capCfg = file('src/main/assets/capacitor.config.json')   // the copy the runtime loads (written by cap sync)
+    if (!capCfg.exists()) {
+        throw new GradleException("src/main/assets/capacitor.config.json is missing — run 'npx cap sync android' first (the build verifies the WebView origin settings from it)")
+    }
+    def cfg = new groovy.json.JsonSlurper().parse(capCfg)
+    def srv = cfg.server ?: [:]
+    if ((srv.androidScheme ?: 'https') != 'http') throw new GradleException("capacitor.config.json server.androidScheme must stay 'http' (WebView origin keys localStorage)")
+    if (srv.hostname && srv.hostname != 'localhost') throw new GradleException("capacitor.config.json server.hostname must stay localhost")
+    if (srv.url) throw new GradleException("capacitor.config.json server.url is set (live-reload leftover?) — a shipped build must not have it")
+    if (rootProject.ext.targetSdkVersion != 34) {
+        logger.warn("WARNING: targetSdkVersion is ${rootProject.ext.targetSdkVersion}, not the deliberate 34 — re-check keyboard insets and status-bar colour before shipping")
+    }
+}
+
+repositories {
+    flatDir{
+        dirs '../capacitor-cordova-android-plugins/src/main/libs', 'libs'
+    }
+}
+
+dependencies {
+    implementation fileTree(include: ['*.jar'], dir: 'libs')
+    implementation "androidx.appcompat:appcompat:$androidxAppCompatVersion"
+    implementation "androidx.coordinatorlayout:coordinatorlayout:$androidxCoordinatorLayoutVersion"
+    implementation "androidx.core:core-splashscreen:$coreSplashScreenVersion"
+    implementation project(':capacitor-android')
+    testImplementation "junit:junit:$junitVersion"
+    androidTestImplementation "androidx.test.ext:junit:$androidxJunitVersion"
+    androidTestImplementation "androidx.test.espresso:espresso-core:$androidxEspressoCoreVersion"
+    implementation project(':capacitor-cordova-android-plugins')
+}
+
+apply from: 'capacitor.build.gradle'

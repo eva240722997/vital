@@ -1,0 +1,71 @@
+[
+  {
+    "id": "neon-180",
+    "bpm": 180,
+    "rpm": 90,
+    "zh": "Neon Night Ride · Synthwave",
+    "src": "audio/ride/neon-180.mp3",
+    "real": 180,
+    "loopStart": 0.026,
+    "loopEnd": 288.026,
+    "bars": 216
+  },
+  {
+    "id": "rock-180",
+    "bpm": 180,
+    "rpm": 90,
+    "zh": "Left, Right · Rock Drums",
+    "src": "audio/ride/rock-180.mp3",
+    "real": 180,
+    "loopStart": 0.024,
+    "loopEnd": 288.024,
+    "bars": 216
+  },
+  {
+    "id": "sunrise-180",
+    "bpm": 180,
+    "rpm": 90,
+    "zh": "Sunrise · Uplifting Trance",
+    "src": "audio/ride/sunrise-180.mp3",
+    "real": 180,
+    "loopStart": 0.024,
+    "loopEnd": 288.024,
+    "bars": 216
+  },
+  {
+    "id": "yt-8z6GKCwHZuE",
+    "bpm": 180,
+    "rpm": 90,
+    "zh": "YouTube · Running Mix Vol. 2 (60 min)",
+    "yt": "8z6GKCwHZuE"
+  },
+  {
+    "id": "yt-5TziMYg7UeM",
+    "bpm": 180,
+    "rpm": 90,
+    "zh": "YouTube · Running Mix Vol. 9 (60 min)",
+    "yt": "5TziMYg7UeM"
+  },
+  {
+    "id": "taiko-190",
+    "bpm": 190,
+    "rpm": 95,
+    "zh": "Taiko Sprint",
+    "src": "audio/ride/taiko-190.mp3",
+    "real": 190.9,
+    "loopStart": 0.176,
+    "loopEnd": 110.809,
+    "bars": 88
+  },
+  {
+    "id": "race-190",
+    "bpm": 190,
+    "rpm": 95,
+    "zh": "Race Track · 8-bit",
+    "src": "audio/ride/race-190.mp3",
+    "real": 189.992,
+    "loopStart": 0.026,
+    "loopEnd": 111.189,
+    "bars": 88
+  }
+]

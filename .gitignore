@@ -1,0 +1,26 @@
+# personal data — never committed
+data/
+# phone data snapshots taken by scripts/ship.sh
+backups/
+# made-up sample data from `npm run demo`
+demo-data/
+
+# dependencies & build output
+node_modules/
+android/.gradle/
+android/build/
+android/app/build/
+android/app/release/
+android/local.properties
+android/.idea/
+android/capacitor-cordova-android-plugins/build/
+
+# packaged binaries (published via GitHub Releases instead)
+public/vital.apk
+public/vital-apk.json
+*.apk
+
+# tooling artifacts
+.playwright-cli/
+*.log
+.DS_Store

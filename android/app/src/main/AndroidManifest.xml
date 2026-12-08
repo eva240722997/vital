@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <application
+        android:allowBackup="true"
+        android:fullBackupContent="@xml/backup_rules"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:hasFragileUserData="true"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        android:usesCleartextTraffic="true"
+        android:theme="@style/AppTheme">
+        <activity
+            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|locale|smallestScreenSize|screenLayout|uiMode|navigation"
+            android:name=".MainActivity"
+            android:label="@string/title_activity_main"
+            android:theme="@style/AppTheme.NoActionBarLaunch"
+            android:launchMode="singleTask"
+            android:windowSoftInputMode="adjustResize"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- GPS run recording (RunTrackerService): a visible, user-started location
+             foreground service, so the run keeps recording with the screen off -->
+        <service
+            android:name=".RunTrackerService"
+            android:exported="false"
+            android:foregroundServiceType="location" />
+
+        <!-- Indoor trainer behind another app (RideBarService): keeps the Bluetooth ride alive as a visible
+             connectedDevice foreground service, and draws the floating ride bar over YouTube etc. -->
+        <service
+            android:name=".RideBarService"
+            android:exported="false"
+            android:foregroundServiceType="connectedDevice" />
+
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/file_paths" />
+        </provider>
+    </application>
+
+    <!-- Permissions -->
+
+    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Food photos are taken through the system camera app (ACTION_IMAGE_CAPTURE via the
+         file chooser's capture attribute), which needs NO camera permission. Declaring
+         CAMERA would make Capacitor prompt for it first, and a denial silently disables the
+         photo button — so it is deliberately not declared. -->
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
+    <!-- Android 11+ package visibility: let resolveActivity() find the camera app -->
+    <queries>
+        <intent>
+            <action android:name="android.media.action.IMAGE_CAPTURE" />
+        </intent>
+        <!-- per-km voice cues during a run use the system text-to-speech engine -->
+        <intent>
+            <action android:name="android.intent.action.TTS_SERVICE" />
+        </intent>
+    </queries>
+    <!-- haptic feedback via navigator.vibrate -->
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <!-- Runs: GPS only while a run is being recorded (foreground service, never in the background
+         otherwise — so no ACCESS_BACKGROUND_LOCATION), the ongoing run notification, and a
+         partial wake lock so fixes keep arriving with the screen off -->
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <uses-feature android:name="android.hardware.location.gps" android:required="false" />
+    <!-- Indoor trainer: the Bluetooth LE plugin declares BLUETOOTH_SCAN / CONNECT; scans only look for the
+         trainer and heart-rate strap and never derive location, so Android 12+ asks for
+         "Nearby devices" alone (ride-ble.js initializes with androidNeverForLocation) -->
+    <!-- the floating ride bar over other apps: the user turns on "Display over other apps" in Settings -->
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE" />
+    <uses-permission
+        android:name="android.permission.BLUETOOTH_SCAN"
+        android:usesPermissionFlags="neverForLocation"
+        tools:targetApi="s" />
+</manifest>
