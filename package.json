@@ -17,7 +17,7 @@
     "capacitor:copy:after": "sh scripts/prune-native-web.sh"
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "^0.129.0",
+    "@anthropic-ai/sdk": "^1.17.0",
     "@capacitor-community/bluetooth-le": "^7.3.2",
     "@capacitor/android": "^7.0.0",
     "@capacitor/app": "^7.0.0",
